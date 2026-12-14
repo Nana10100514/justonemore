@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#219357">
+<meta name="description" content="背面カメラで歩行を検知するスタンプカードの操作プロトタイプ">
+<title>JUST ONEMORE STEP!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23219357'/%3E%3Cpath d='M12 12h40v20H12z' fill='white'/%3E%3Cpath d='M12 32h40v20H12z' fill='%23539ae4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" class="phone" aria-label="JUST ONEMORE STEP!">
+  <button id="splash" class="splash image-button" aria-label="スタート：カメラを起動"><img src="assets/splash.jpg" alt="JUST ONEMORE STEP!"></button>
+  <section id="board" class="board" hidden aria-label="スタンプカード">
+    <img class="screen-art" src="assets/card.jpg" alt="あと一歩前へ！3つ貯まるごとにステッカーGET！">
+    <div id="pointBurst" class="burst" aria-hidden="true">+1POINT</div>
+    <div id="stamps" class="stamps"></div>
+    <div id="available" class="count" aria-live="polite">0</div>
+    <nav class="card-nav" aria-label="メインメニュー">
+      <button class="nav-side" id="openGuide" type="button"><span class="nav-symbol">?</span><span>使い方</span></button>
+      <button id="cameraControl" class="camera-control" type="button"><span id="cameraLabel">カメラを起動</span><span id="cameraHint">歩くとスタンプが貯まるよ</span></button>
+      <button class="nav-side" id="openCollection" type="button"><span class="nav-symbol star-symbol">★</span><span>コレクション</span></button>
+    </nav>
+    <p id="announcer" class="sr-only" aria-live="polite"></p>
+  </section>
+  <div id="exchange" class="exchange" hidden role="dialog" aria-modal="true" aria-label="ステッカー交換">
+    <button id="dismiss" class="shade" aria-label="交換画面を閉じる"></button>
+    <img class="exchange-header" src="assets/exchange-header.png" alt="Please show this screen to the clerk.">
+    <button id="confirmExchange" class="exchange-card image-button" type="button" aria-label="店員が交換を確認する">
+      <img src="assets/exchange-card.png" alt="ステッカーとこうかんしよう！ Let's get a sticker!">
+    </button>
+    <div class="exchange-tip">交換が済んだら、店員さんがステッカーをタップ！</div>
+  </div>
+  <section id="guide" class="extra-page" hidden aria-label="使い方">
+    <img class="brand-strip" src="assets/brand-strip.jpg" alt="JUST ONEMORE STEP!">
+    <header class="page-head"><button class="back-button" data-back type="button" aria-label="スタンプカードに戻る">←</button><div class="page-kicker">HOW TO PLAY</div></header>
+    <div class="extra-scroll">
+      <h1 class="extra-title">あと一歩、<br>はじめよう！</h1>
+      <p class="lead">歩くだけでスタンプがたまる。<br>3歩でステッカーをGETしよう！</p>
+      <div class="guide-steps">
+        <article class="guide-step"><span class="step-no">01</span><span class="guide-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="21" width="42" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="5"/><path d="M20 21l4-7h16l4 7" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="35" r="8" fill="none" stroke="currentColor" stroke-width="5"/></svg></span><div><h2>カメラをON！</h2><p>背面カメラを許可して、進行方向に向けよう。</p></div></article>
+        <article class="guide-step"><span class="step-no">02</span><span class="guide-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="23" rx="9" ry="15" transform="rotate(-24 22 23)" fill="currentColor"/><ellipse cx="43" cy="41" rx="9" ry="15" transform="rotate(24 43 41)" fill="currentColor"/></svg></span><div><h2>一歩で1スタンプ</h2><p>歩くとカメラが動きを検知。カードにスタンプがたまるよ。</p></div></article>
+        <article class="guide-step"><span class="step-no">03</span><span class="guide-icon sticker-mini"><img src="assets/sticker.png" alt=""></span><div><h2>3つで交換！</h2><p>交換画面をお店の人に見せて、ステッカーを受け取ろう。</p></div></article>
+      </div>
+      <aside class="small-note"><b>歩くときの注意</b><p>画面を見続けず、周りの安全を確認してね。カメラ映像は保存・送信されません。</p></aside>
+    </div>
+    <footer class="page-footer"><button class="big-button" id="guideStart" type="button">さあ、歩こう！ <span>LET'S GO!</span></button></footer>
+    <img class="brand-strip bottom-strip" src="assets/brand-strip.jpg" alt="">
+  </section>
+  <section id="collection" class="extra-page" hidden aria-label="ステッカーコレクション">
+    <img class="brand-strip" src="assets/brand-strip.jpg" alt="JUST ONEMORE STEP!">
+    <header class="page-head"><button class="back-button" data-back type="button" aria-label="スタンプカードに戻る">←</button><div class="page-kicker">MY STICKERS</div></header>
+    <div class="extra-scroll">
+      <h1 class="extra-title">ステッカー<br>コレクション</h1>
+      <div class="collection-total"><div><span>これまでのGET!</span><strong id="totalStickers">0</strong><span class="unit">枚</span></div><span class="total-star">★</span></div>
+      <p class="section-label">集めたステッカー</p>
+      <div id="collectionGrid" class="collection-grid"></div>
+      <div class="collection-note" id="emptyCollection">3歩歩いて、はじめてのステッカーをGETしよう！</div>
+      <p class="history-label">交換のきろく</p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+    <footer class="page-footer"><button class="big-button" data-back type="button">スタンプカードに戻る <span>BACK TO CARD</span></button></footer>
+    <img class="brand-strip bottom-strip" src="assets/brand-strip.jpg" alt="">
+  </section>
+  <section id="success" class="extra-page success-page" hidden aria-label="ステッカー交換完了">
+    <img class="brand-strip" src="assets/brand-strip.jpg" alt="JUST ONEMORE STEP!">
+    <header class="page-head"><button class="back-button" data-back type="button" aria-label="スタンプカードに戻る">←</button><div class="page-kicker">YOU GOT IT!</div></header>
+    <div class="extra-scroll success-content">
+      <h1 class="extra-title success-title">ステッカー<br>GET!</h1>
+      <p class="success-subtitle">やったね！ 交換完了！</p>
+      <div class="sticker-celebration"><span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span><span class="spark s4">✦</span><img src="assets/sticker.png" alt="ステッカーGETの記念マーク"></div>
+      <div class="success-count">今回 <b>1</b> 枚 GET!</div>
+      <p class="success-copy">コレクションに記録したよ。<br>次の一歩へ出かけよう！</p>
+    </div>
+    <footer class="page-footer success-footer"><button class="big-button" data-back type="button">次の一歩へ！ <span>ONE MORE STEP!</span></button><button class="outline-button" id="successCollection" type="button">コレクションを見る</button></footer>
+    <img class="brand-strip bottom-strip" src="assets/brand-strip.jpg" alt="">
+  </section>
+  <video id="camera" autoplay playsinline muted aria-hidden="true"></video>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
